@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Админка{% endblock %} — Косметолог</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <div class="container header-inner">
+      <a class="logo" href="/admin">Админка</a>
+      <nav class="site-nav">
+        <a href="/admin">Средства</a>
+        <a href="/admin/moderation">Модерация</a>
+        <a href="/admin/parsing">Парсинг</a>
+        <a href="/admin/recognition">Распознавание</a>
+        <a href="/" target="_blank">Сайт ↗</a>
+      </nav>
+      <form method="post" action="/admin/logout"><button class="btn btn-ghost">Выйти</button></form>
+    </div>
+  </header>
+  <main class="container admin-main">{% block content %}{% endblock %}</main>
+</body>
+</html>

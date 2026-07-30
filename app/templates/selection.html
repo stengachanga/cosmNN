@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Подбор уходовых средств по компонентам — Таболина А. А.{% endblock %}
+{% block description %}Подберите уходовые средства по желаемым и исключаемым компонентам состава (INCI), типу кожи и назначению.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container container-narrow">
+    <h1>Подбор средств по компонентам</h1>
+    <p class="page-lead">Укажите компоненты, которые должны быть в составе, и те, которых
+      следует избегать (например, аллергены) — система найдёт подходящие средства из базы врача.</p>
+
+    <div class="card selection-form">
+      <label>Желаемые компоненты
+        <input type="text" id="include-input" placeholder="Начните вводить: например, «гиалур»" autocomplete="off">
+        <div class="suggest" id="include-suggest"></div>
+        <div class="chips" id="include-chips"></div>
+      </label>
+      <label>Исключить компоненты
+        <input type="text" id="exclude-input" placeholder="Например, «parfum»" autocomplete="off">
+        <div class="suggest" id="exclude-suggest"></div>
+        <div class="chips" id="exclude-chips"></div>
+      </label>
+      <div class="selection-filters">
+        <label>Тип кожи
+          <select id="skin-type">
+            <option value="">Любой</option>
+            <option value="нормальная">Нормальная</option>
+            <option value="сухая">Сухая</option>
+            <option value="жирная">Жирная</option>
+            <option value="комбинированная">Комбинированная</option>
+            <option value="чувствительная">Чувствительная</option>
+          </select>
+        </label>
+        <label>Назначение
+          <select id="category">
+            <option value="">Любое</option>
+            <option value="очищение">Очищение</option>
+            <option value="увлажнение">Увлажнение</option>
+            <option value="питание">Питание</option>
+            <option value="защита">Защита</option>
+            <option value="антивозрастной уход">Антивозрастной уход</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" id="search-btn">Подобрать</button>
+      </div>
+    </div>
+
+    <div id="results"></div>
+
+    <p class="disclaimer-box">Результат подбора носит справочный характер и не заменяет
+      консультацию врача-косметолога. Перед применением новых средств проконсультируйтесь
+      с врачом, особенно при чувствительной коже и аллергии.</p>
+  </div>
+</section>
+
+<script src="/static/js/selection.js"></script>
+{% endblock %}

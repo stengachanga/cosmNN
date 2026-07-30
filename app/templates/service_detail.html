@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ service.title }} на дому — Таболина А. А., Нижний Новгород{% endblock %}
+{% block description %}{{ service.short }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container container-narrow">
+    <nav class="breadcrumbs"><a href="/uslugi">Услуги</a> → {{ service.title }}</nav>
+    <h1>{{ service.title }}</h1>
+    <p class="page-lead">{{ service.short }}</p>
+
+    <div class="detail-grid">
+      <article class="card">
+        <h2 class="h3">Что входит в процедуру</h2>
+        <p>{{ service.includes }}</p>
+      </article>
+      <article class="card">
+        <h2 class="h3">Показания</h2>
+        <p>{{ service.indications }}</p>
+      </article>
+      <article class="card">
+        <h2 class="h3">Ожидаемый результат</h2>
+        <p>{{ service.result }}</p>
+      </article>
+      <article class="card">
+        <h2 class="h3">Длительность</h2>
+        <p>{{ service.duration }} (проводится у вас на дому)</p>
+      </article>
+    </div>
+
+    <div class="detail-cta">
+      <a class="btn btn-primary btn-lg" href="{{ booking_link(service.slug) }}">Записаться на «{{ service.title }}»</a>
+      <p class="footer-note">Точную дату, время и адрес вы согласуете с врачом в Telegram.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

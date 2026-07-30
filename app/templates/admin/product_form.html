@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ "Правка средства" if product else "Новое средство" }}{% endblock %}
+
+{% block content %}
+<h1>{{ "Правка средства" if product else "Новое средство" }}</h1>
+
+{% if warning %}<p class="warning-box">{{ warning }}</p>{% endif %}
+
+{% if duplicate %}
+<div class="warning-box">
+  <p>Похоже, такое средство уже есть в базе:
+    <a href="/admin/products/{{ duplicate.id }}">{{ duplicate.brand }} {{ duplicate.name }}</a>.
+    Отредактируйте существующую карточку или сохраните как новое средство.</p>
+</div>
+{% endif %}
+
+{% set v = prefill if prefill else {} %}
+<form class="card product-form" method="post"
+      action="{{ '/admin/products/' ~ product.id if product else '/admin/products/new' }}">
+  <label>Название *
+    <input type="text" name="name" required
+           value="{{ product.name if product else v.get('name', '') }}">
+  </label>
+  <div class="form-row">
+    <label>Бренд
+      <input type="text" name="brand" value="{{ product.brand if product else v.get('brand', '') }}">
+    </label>
+    <label>Производитель
+      <input type="text" name="manufacturer" value="{{ product.manufacturer if product else v.get('manufacturer', '') }}">
+    </label>
+  </div>
+  <div class="form-row">
+    <label>Категория
+      <input type="text" name="category" list="categories"
+             value="{{ product.category if product else v.get('category', '') }}">
+      <datalist id="categories">
+        <option value="очищение"><option value="увлажнение"><option value="питание">
+        <option value="защита"><option value="антивозрастной уход">
+      </datalist>
+    </label>
+    <label>Типы кожи (через запятую)
+      <input type="text" name="skin_types" placeholder="сухая, чувствительная"
+             value="{{ product.skin_types if product else v.get('skin_types', '') }}">
+    </label>
+  </div>
+  <label>Назначение
+    <input type="text" name="purpose" value="{{ product.purpose if product else v.get('purpose', '') }}">
+  </label>
+  <label>Состав (INCI-компоненты через запятую)
+    <textarea name="composition" rows="4"
+              placeholder="Aqua, Glycerin, Niacinamide, Hyaluronic Acid">{{ composition if product else v.get('composition', '') }}</textarea>
+  </label>
+  <label>Описание
+    <textarea name="description" rows="3">{{ product.description if product else v.get('description', '') }}</textarea>
+  </label>
+  <label>Фото средства (URL)
+    <input type="url" name="image_url" value="{{ product.image_url if product else v.get('image_url', '') }}">
+  </label>
+  {% if product and product.image_url %}
+  <p><img class="product-thumb-lg" src="{{ product.image_url }}" alt="Фото средства"></p>
+  {% endif %}
+  {% if not product %}
+  <input type="hidden" name="source_file" value="{{ v.get('source_file', '') }}">
+  {% if duplicate %}<input type="hidden" name="force" value="1">{% endif %}
+  {% endif %}
+  {% if v.get('source_file') %}
+  <p>Исходный файл: <a href="/admin/uploads/{{ v.get('source_file') }}" target="_blank">открыть для сверки</a></p>
+  {% endif %}
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">
+      {{ "Сохранить" if product else ("Сохранить как новое" if duplicate else "Создать") }}
+    </button>
+    <a class="btn btn-ghost" href="/admin">Отмена</a>
+  </div>
+</form>
+{% endblock %}

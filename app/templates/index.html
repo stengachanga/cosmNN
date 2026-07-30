@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Physician",
+  "name": "Таболина Александра Андреевна",
+  "medicalSpecialty": ["Dermatology", "Cosmetology"],
+  "description": "Врач-косметолог, дерматолог. Косметология лица с выездом на дом.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Нижний Новгород",
+    "addressCountry": "RU"
+  },
+  "sameAs": "{{ doctor.prodoctorov_url }}"
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Косметология лица · приём на дому</p>
+      <h1>{{ doctor.full_name }}</h1>
+      <p class="hero-subtitle">{{ doctor.specialties }} · {{ doctor.city }} ·
+        стаж {{ doctor.experience_years }} лет · рейтинг {{ doctor.rating }} на ПроДокторов</p>
+      <p class="hero-lead">Врач приезжает к вам домой: все процедуры проводятся
+        в комфортной для вас обстановке. О дате, времени и адресе вы договариваетесь
+        с врачом напрямую в Telegram.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ booking_link() }}">Записаться на приём</a>
+        <a class="btn btn-ghost btn-lg" href="/uslugi">Смотреть услуги</a>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="/static/images/doctor.jpg" alt="Врач-косметолог Таболина Александра Андреевна" width="300" height="300">
+    </div>
+  </div>
+</section>
+
+<section class="section" id="education">
+  <div class="container">
+    <h2>Образование и квалификация</h2>
+    <div class="edu-grid">
+      {% for item in doctor.education %}
+      <article class="card">
+        <p class="card-kind">{{ item.kind }} · {{ item.year }}</p>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.place }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    <h3 class="subheading">Повышение квалификации</h3>
+    <ul class="qual-list">
+      {% for q in doctor.qualifications %}
+      <li>{{ q }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt" id="services">
+  <div class="container">
+    <h2>Услуги по косметологии лица</h2>
+    <div class="services-grid">
+      {% for s in services %}
+      <article class="card service-card">
+        <h3><a href="/uslugi/{{ s.slug }}">{{ s.title }}</a></h3>
+        <p>{{ s.short }}</p>
+        <p class="service-duration">{{ s.duration }}</p>
+        <a class="btn btn-outline" href="{{ booking_link(s.slug) }}">Записаться</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="reviews">
+  <div class="container">
+    <h2>Отзывы пациентов</h2>
+    <div class="reviews-grid">
+      {% for r in doctor.reviews %}
+      <blockquote class="card review-card">
+        <p class="review-rating">★ {{ r.rating }}</p>
+        <p>{{ r.text }}</p>
+      </blockquote>
+      {% endfor %}
+    </div>
+    <p class="reviews-source">Первоисточник отзывов —
+      <a href="{{ doctor.prodoctorov_url }}" rel="noopener" target="_blank">профиль врача на ПроДокторов</a>.</p>
+  </div>
+</section>
+
+<section class="section section-alt" id="contacts">
+  <div class="container">
+    <h2>Контакты</h2>
+    <div class="contacts-grid">
+      <div class="card">
+        <h3>Запись на приём</h3>
+        <p>Заявка через Telegram-бота — врач ответит и договорится с вами о визите.</p>
+        <a class="btn btn-primary" id="telegram-bot" href="{{ booking_link() }}">Открыть Telegram-бота</a>
+      </div>
+      <div class="card">
+        <h3>Зона выезда</h3>
+        <p>Приём проводится на дому у пациента в Нижнем Новгороде.
+          Район и адрес обсуждаются при согласовании визита.</p>
+      </div>
+      <div class="card">
+        <h3>Телефон</h3>
+        <p>Если вам неудобен Telegram, о приёме можно договориться по телефону.</p>
+        <p class="phone">Телефон уточняется у врача</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

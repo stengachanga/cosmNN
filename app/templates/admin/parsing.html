@@ -1,0 +1,103 @@
+{% extends "admin/base.html" %}
+{% block title %}Парсинг производителей{% endblock %}
+
+{% block content %}
+<h1>Парсинг сайтов производителей</h1>
+{% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+
+<h2 class="h3">Источники</h2>
+<table class="data-table">
+  <thead><tr><th>Название</th><th>Каталог</th><th></th><th></th></tr></thead>
+  <tbody>
+    {% for s in sources %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td><a href="{{ s.base_url }}" target="_blank" rel="noopener">{{ s.base_url }}</a></td>
+      <td>
+        <form method="post" action="/admin/parsing/sources/{{ s.id }}/run">
+          <button class="btn btn-primary btn-sm">Запустить парсинг</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="/admin/parsing/sources/{{ s.id }}/delete"
+              onsubmit="return confirm('Удалить источник «{{ s.name }}»?')">
+          <button class="btn btn-danger btn-sm">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="empty-row">Источники не настроены</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<details class="card form-details">
+  <summary>Добавить источник</summary>
+  <form method="post" action="/admin/parsing/sources" class="product-form">
+    <label>Название <input type="text" name="name" required placeholder="Например: CeraVe"></label>
+    <label>URL каталога <input type="url" name="base_url" required placeholder="https://example.com/products"></label>
+    <label>Конфигурация (JSON)
+      <textarea name="config_json" rows="10" placeholder='{
+  "product_url_pattern": "https://example\\.com/shop/[^/]+/[^/]+/[^/]+/$",
+  "category_url_pattern": "https://example\\.com/shop/[^/]+/$",
+  "max_pages": 3000,
+  "name": "h1",
+  "brand": ".brand-name",
+  "brand_static": "БрендИсточника",
+  "ingredients": ".ingredients-list",
+  "description": ".product-description",
+  "image": "img.product-photo",
+  "category_static": "уход"
+}'></textarea>
+    </label>
+    <p class="footer-note">product_url_pattern — regex страниц средств (главное против мусора);
+      category_url_pattern — страницы каталога для обхода вторым уровнем;
+      image — селектор фото (иначе og:image); *_static — фиксированные значения.</p>
+    <button class="btn btn-primary" type="submit">Сохранить источник</button>
+  </form>
+</details>
+
+<details class="card form-details">
+  <summary>Добавить одно средство по URL страницы</summary>
+  <form method="post" action="/admin/parsing/single-url" class="product-form">
+    <label>Источник
+      <select name="source_id" required>
+        {% for s in sources %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>URL страницы средства <input type="url" name="url" required></label>
+    <button class="btn btn-primary" type="submit">Извлечь и отправить на модерацию</button>
+  </form>
+</details>
+
+<h2 class="h3">Сеансы парсинга</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Источник</th><th>Статус</th><th>Страниц</th><th>Новых</th><th>Дубликатов</th><th>Ошибок</th><th></th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for sess in sessions %}
+    <tr>
+      <td>{{ sess.source.name }}</td>
+      <td><span class="status status-{{ sess.status.value }}">{{ sess.status.value }}</span></td>
+      <td>{{ sess.pages_processed }}</td>
+      <td>{{ sess.products_created }}</td>
+      <td>{{ sess.duplicates_found }}</td>
+      <td>{{ sess.errors_count }}</td>
+      <td><a class="btn btn-outline btn-sm" href="/admin/parsing/sessions/{{ sess.id }}">Отчёт</a></td>
+      <td>
+        {% if sess.status.value == "running" %}
+        <form method="post" action="/admin/parsing/sessions/{{ sess.id }}/stop">
+          <button class="btn btn-danger btn-sm">Остановить</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="empty-row">Сеансов ещё не было</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="footer-note">Страница обновляется вручную (F5). Парсер соблюдает robots.txt и
+делает не более одного запроса в секунду.</p>
+{% endblock %}

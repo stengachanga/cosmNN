@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Отчёт о сеансе парсинга{% endblock %}
+
+{% block content %}
+<h1>Сеанс #{{ session.id }} — {{ session.source.name }}</h1>
+<p class="card-kind">Начат {{ session.started_at.strftime("%d.%m.%Y %H:%M") }} UTC
+  {% if session.finished_at %} · завершён {{ session.finished_at.strftime("%d.%m.%Y %H:%M") }} UTC{% endif %}
+  · статус: <span class="status status-{{ session.status.value }}">{{ session.status.value }}</span></p>
+
+<div class="report-grid">
+  <div class="card stat"><strong>{{ session.pages_processed }}</strong><span>страниц обработано</span></div>
+  <div class="card stat"><strong>{{ session.products_created }}</strong><span>новых записей</span></div>
+  <div class="card stat"><strong>{{ session.duplicates_found }}</strong><span>дубликатов</span></div>
+  <div class="card stat"><strong>{{ session.errors_count }}</strong><span>ошибок</span></div>
+</div>
+
+{% if session.status.value == "failed" %}
+<p class="error-box">Сеанс завершился сбоем. Если ошибок больше половины страниц —
+источник, вероятно, изменил вёрстку: обновите конфигурацию селекторов источника.</p>
+{% endif %}
+
+<h2 class="h3">Журнал</h2>
+<pre class="log-box">{{ session.log or "Журнал пуст" }}</pre>
+
+<a class="btn btn-ghost" href="/admin/parsing">← К парсингу</a>
+{% endblock %}

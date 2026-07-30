@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}Средства{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+  <h1>База средств</h1>
+  <div class="toolbar-actions">
+    <a class="btn btn-primary" href="/admin/products/new">Добавить вручную</a>
+    <a class="btn btn-outline" href="/admin/recognition">Добавить по фото / каталог</a>
+    {% if pending_count %}
+    <a class="btn btn-outline badge-btn" href="/admin/moderation">Модерация: {{ pending_count }}</a>
+    {% endif %}
+  </div>
+</div>
+
+<form class="search-form" method="get" action="/admin">
+  <input type="text" name="q" value="{{ q }}" placeholder="Название, бренд, категория или компонент (например, Niacinamide)">
+  <select name="category">
+    <option value="">Все категории</option>
+    {% for c in categories %}
+    <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Найти</button>
+</form>
+
+<table class="data-table">
+  <thead>
+    <tr><th></th><th>Название</th><th>Бренд</th><th>Категория</th><th>Состав</th><th>Статус</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for p in products %}
+    <tr>
+      <td>{% if p.image_url %}<img class="product-thumb" src="{{ p.image_url }}" alt="">{% endif %}</td>
+      <td><a href="/admin/products/{{ p.id }}">{{ p.name }}</a></td>
+      <td>{{ p.brand }}</td>
+      <td>{{ p.category }}</td>
+      <td class="composition-cell">{{ composition_text(p) or "—" }}</td>
+      <td><span class="status status-{{ p.status.value }}">{{ p.status.value }}</span></td>
+      <td>
+        <form method="post" action="/admin/products/{{ p.id }}/delete"
+              onsubmit="return confirm('Удалить средство «{{ p.name }}»?')">
+          <button class="btn btn-danger btn-sm">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty-row">Ничего не найдено</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

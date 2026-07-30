@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% block title %}Распознавание{% endblock %}
+
+{% block content %}
+<h1>Распознавание препаратов и каталогов</h1>
+{% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+
+{% if created %}
+<div class="card">
+  <h2 class="h3">Распознано средств: {{ created | length }}</h2>
+  <p>Черновые карточки созданы и ожидают проверки в
+    <a href="/admin/moderation">очереди модерации</a>: сверьте поля с исходным
+    изображением, исправьте ошибки распознавания и опубликуйте.</p>
+  <ul>
+    {% for p in created %}<li>{{ p.brand }} {{ p.name }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="recognition-grid">
+  <div class="card">
+    <h2 class="h3">Добавить препарат по фото</h2>
+    <p>Сфотографируйте упаковку или этикетку. Система распознает название, бренд
+      и состав и откроет предзаполненную форму для правки.</p>
+    <form method="post" action="/admin/recognition/photo" enctype="multipart/form-data" class="product-form">
+      <label>Фото упаковки (JPEG/PNG, до 20 МБ)
+        <input type="file" name="file" accept=".jpg,.jpeg,.png" required>
+      </label>
+      <button class="btn btn-primary" type="submit">Распознать и открыть форму</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 class="h3">Загрузить брошюру или каталог</h2>
+    <p>Фото брошюры или PDF-каталог (в том числе многостраничный). Каждое найденное
+      средство станет черновой карточкой в очереди модерации.</p>
+    <form method="post" action="/admin/recognition/catalog" enctype="multipart/form-data" class="product-form">
+      <label>Файл (JPEG/PNG/PDF, до 20 МБ)
+        <input type="file" name="file" accept=".jpg,.jpeg,.png,.pdf" required>
+      </label>
+      <button class="btn btn-primary" type="submit">Распознать каталог</button>
+    </form>
+  </div>
+</div>
+
+<p class="footer-note">Для распознавания фото и сканов нужен установленный Tesseract OCR
+(языки rus+eng). PDF с текстовым слоем распознаются без OCR.</p>
+{% endblock %}

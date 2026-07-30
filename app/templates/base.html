@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Косметолог Таболина А. А. — приём на дому в Нижнем Новгороде{% endblock %}</title>
+  <meta name="description" content="{% block description %}Врач-косметолог, дерматолог Таболина Александра Андреевна. Косметология лица с выездом на дом в Нижнем Новгороде. Запись через Telegram.{% endblock %}">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/">Таболина А. А.</a>
+      <nav class="site-nav">
+        <a href="/uslugi">Услуги</a>
+        <a href="/podbor">Подбор средств</a>
+        <a href="/#reviews">Отзывы</a>
+        <a href="/#contacts">Контакты</a>
+      </nav>
+      <a class="btn btn-primary" href="{{ booking_link() }}">Записаться</a>
+    </div>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© {{ doctor.full_name }}, {{ doctor.city }}</p>
+      <nav>
+        <a href="/privacy">Политика конфиденциальности</a>
+        <a href="/disclaimer">Медицинский дисклеймер</a>
+      </nav>
+      <p class="footer-note">Информация на сайте носит справочный характер и не заменяет
+        очную консультацию врача.</p>
+    </div>
+  </footer>
+</body>
+</html>

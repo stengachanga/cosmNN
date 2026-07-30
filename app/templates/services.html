@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Услуги по косметологии лица — Таболина А. А., Нижний Новгород{% endblock %}
+{% block description %}Чистка лица, пилинги, мезотерапия, биоревитализация, ботулинотерапия, массаж лица и уходовые процедуры с выездом на дом в Нижнем Новгороде.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>Услуги по косметологии лица</h1>
+    <p class="page-lead">Все процедуры проводятся на дому у пациента в Нижнем Новгороде.
+      Откройте услугу, чтобы посмотреть подробное описание.</p>
+    <div class="services-grid">
+      {% for s in services %}
+      <article class="card service-card">
+        <h2 class="h3"><a href="/uslugi/{{ s.slug }}">{{ s.title }}</a></h2>
+        <p>{{ s.short }}</p>
+        <p class="service-duration">{{ s.duration }}</p>
+        <div class="service-actions">
+          <a class="btn btn-outline" href="/uslugi/{{ s.slug }}">Подробнее</a>
+          <a class="btn btn-primary" href="{{ booking_link(s.slug) }}">Записаться</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

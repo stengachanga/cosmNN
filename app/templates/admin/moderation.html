@@ -1,0 +1,82 @@
+{% extends "admin/base.html" %}
+{% block title %}Очередь модерации{% endblock %}
+
+{% block content %}
+<h1>Очередь модерации</h1>
+
+<h2 class="h3">Новые средства ({{ queue | length }})</h2>
+{% for p in queue %}
+<div class="card moderation-card">
+  <div class="moderation-fields">
+    <h3>{{ p.brand }} {{ p.name }}</h3>
+    <p class="card-kind">Источник: {{ p.source.value }}
+      {% if p.source_url %} · <a href="{{ p.source_url }}" target="_blank" rel="noopener">страница источника</a>{% endif %}
+    </p>
+    {% if p.moderation_note %}<p class="warning-box">{{ p.moderation_note }}</p>{% endif %}
+    {% if p.image_url %}
+    <p><img class="product-thumb-lg" src="{{ p.image_url }}" alt="Фото средства"></p>
+    {% endif %}
+    <p><strong>Категория:</strong> {{ p.category or "—" }}</p>
+    <p><strong>Назначение:</strong> {{ p.purpose or "—" }}</p>
+    <p><strong>Состав:</strong> {{ composition_text(p) or "—" }}</p>
+    <p><strong>Описание:</strong> {{ p.description or "—" }}</p>
+    <div class="form-actions">
+      <a class="btn btn-outline" href="/admin/products/{{ p.id }}">Исправить</a>
+      <form method="post" action="/admin/moderation/{{ p.id }}/approve">
+        <button class="btn btn-primary">Опубликовать</button>
+      </form>
+      <form method="post" action="/admin/moderation/{{ p.id }}/reject">
+        <button class="btn btn-danger">Отклонить</button>
+      </form>
+    </div>
+  </div>
+  {% if p.source_file %}
+  <div class="moderation-image">
+    {% if p.source_file.endswith('.pdf') %}
+    <a class="btn btn-outline" href="/admin/uploads/{{ p.source_file }}" target="_blank">Открыть исходный PDF</a>
+    {% else %}
+    <a href="/admin/uploads/{{ p.source_file }}" target="_blank">
+      <img src="/admin/uploads/{{ p.source_file }}" alt="Исходная брошюра для сверки">
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<p class="empty-row">Очередь пуста — новых средств на проверку нет.</p>
+{% endfor %}
+
+<h2 class="h3">Предложения обновления ({{ proposal_diffs | length }})</h2>
+{% for item in proposal_diffs %}
+<div class="card moderation-card">
+  <div class="moderation-fields">
+    <h3>{{ item.proposal.product.brand }} {{ item.proposal.product.name }}</h3>
+    <p class="card-kind">Найден дубликат при импорте
+      {% if item.proposal.source_url %} · <a href="{{ item.proposal.source_url }}" target="_blank" rel="noopener">страница источника</a>{% endif %}
+    </p>
+    {% if item.diff %}
+    <table class="data-table diff-table">
+      <thead><tr><th>Поле</th><th>Сейчас в базе</th><th>Из источника</th></tr></thead>
+      <tbody>
+        {% for field, values in item.diff.items() %}
+        <tr><td>{{ field }}</td><td>{{ values.current or "—" }}</td><td>{{ values.proposed }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Данные источника не отличаются от карточки.</p>
+    {% endif %}
+    <div class="form-actions">
+      <form method="post" action="/admin/proposals/{{ item.proposal.id }}/apply">
+        <button class="btn btn-primary">Применить обновление</button>
+      </form>
+      <form method="post" action="/admin/proposals/{{ item.proposal.id }}/dismiss">
+        <button class="btn btn-ghost">Отклонить</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% else %}
+<p class="empty-row">Предложений обновления нет.</p>
+{% endfor %}
+{% endblock %}
